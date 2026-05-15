@@ -1,0 +1,96 @@
+"""QQ Bot Gateway — WebSocket 连接 + 消息收发"""
+import logging
+
+from botpy import Client as QQClient
+from botpy.flags import Intents
+from botpy.message import C2CMessage, GroupMessage
+
+from agent.core import Agent
+from agent.session import SessionManager
+
+log = logging.getLogger(__name__)
+
+
+class QQBotGateway(QQClient):
+    """QQ Bot 网关：继承 botpy.Client，当收到 QQ 消息时转交 Agent 处理"""
+
+    def __init__(self, app_id: str, app_secret: str):
+        intents = Intents(
+            direct_message=True,          # C2C 私聊
+            public_guild_messages=True,   # 频道公域消息
+            guild_messages=True,          # 频道消息
+            public_messages=True,         # 群聊消息
+        )
+        super().__init__(intents=intents)
+        self._app_id = app_id
+        self._app_secret = app_secret
+        self.agent: Agent = None
+        self.sessions: SessionManager = None
+
+    def set_agent(self, agent: Agent, sessions: SessionManager):
+        self.agent = agent
+        self.sessions = sessions
+
+    def run(self):
+        """启动机器人（阻塞）"""
+        log.info("[QQBot] 正在启动，连接 QQ WebSocket...")
+        super().run(self._app_id, self._app_secret)
+
+    # ── C2C 私聊 ──────────────────────────────
+
+    async def on_c2c_message_create(self, message: C2CMessage):
+        user_id = message.author.user_openid
+        content = message.content.strip()
+
+        log.info(f"[C2C] {user_id}: {content}")
+
+        reply = await self.agent.chat(str(user_id), content)
+        await self._send_c2c(message, reply)
+
+    # ── 群聊 @ ──────────────────────────────
+
+    async def on_group_at_message_create(self, message: GroupMessage):
+        user_id = message.author.member_openid
+        group_id = message.group_openid
+        content = message.content.strip()
+
+        log.info(f"[GROUP] group={group_id} user={user_id}: {content}")
+
+        reply = await self.agent.chat(f"group:{group_id}:{user_id}", content)
+        await self._send_group(message, reply)
+
+    # ── 消息发送 ─────────────────────────────
+
+    async def _send_c2c(self, message: C2CMessage, reply: str):
+        """发送 C2C 私聊回复，支持长文本自动分段"""
+        for chunk in self._split_long_text(reply):
+            await self.api.post_c2c_message(
+                openid=message.author.user_openid,
+                msg_type=0,
+                content=chunk,
+                msg_id=message.id,
+            )
+
+    async def _send_group(self, message: GroupMessage, reply: str):
+        """发送群聊回复"""
+        for chunk in self._split_long_text(reply):
+            await self.api.post_group_message(
+                group_openid=message.group_openid,
+                msg_type=0,
+                content=chunk,
+                msg_id=message.id,
+            )
+
+    @staticmethod
+    def _split_long_text(text: str, max_len: int = 1900) -> list:
+        """QQ 消息有长度限制，超长时按段落或换行分段"""
+        if len(text) <= max_len:
+            return [text]
+        chunks = []
+        for paragraph in text.split("\n"):
+            if len(paragraph) <= max_len:
+                chunks.append(paragraph)
+            else:
+                for i in range(0, len(paragraph), max_len):
+                    chunks.append(paragraph[i:i + max_len])
+        return chunks

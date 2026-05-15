@@ -1,5 +1,5 @@
 """搜索互联网信息"""
-from duckduckgo_search import DDGS
+from ddgs import DDGS
 
 
 def search_info(query: str) -> str:

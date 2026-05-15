@@ -20,13 +20,16 @@ class Session:
         self.history.append({"role": "assistant", "content": content})
         self._trim()
 
-    def add_tool_calls(self, tool_calls_raw: list[dict]):
-        """保存 LLM 返回的原始 tool_calls（含 id, type, function 字段）"""
-        self.history.append({
+    def add_tool_calls(self, tool_calls_raw: list[dict], extra_fields: dict = None):
+        """保存 LLM 返回的 assistant(tool_calls) 消息，保留 reasoning_content 等额外字段"""
+        entry = {
             "role": "assistant",
             "content": None,
             "tool_calls": tool_calls_raw,
-        })
+        }
+        if extra_fields:
+            entry.update(extra_fields)
+        self.history.append(entry)
 
     def add_tool_result(self, tool_call_id: str, result: str):
         """保存单个工具执行结果"""

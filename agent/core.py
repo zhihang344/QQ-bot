@@ -71,7 +71,11 @@ class Agent:
         # 如果 LLM 要求调用工具
         if msg.tool_calls:
             # 先把 LLM 返回的 assistant(tool_calls) 消息存入历史
-            session.add_tool_calls(msg.tool_calls)
+            # DeepSeek thinking mode 需要回传 reasoning_content
+            extra = {}
+            if hasattr(msg, "model_extra") and msg.model_extra:
+                extra.update(msg.model_extra)
+            session.add_tool_calls(msg.tool_calls, extra)
 
             for tc in msg.tool_calls:
                 tool_name = tc.function.name

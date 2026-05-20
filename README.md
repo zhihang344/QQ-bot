@@ -6,19 +6,19 @@
 
 ```
 ┌──────────────────────────────────────────────────┐
-│                  QQ 用户 (手机 / PC)                │
+│                  QQ 用户 (手机 / PC)              │
 └──────────────────────┬───────────────────────────┘
                        │ C2C 私聊 / 群 @ 消息
                        ▼
 ┌──────────────────────────────────────────────────┐
-│         QQ Bot 开放平台 (bot.q.qq.com)             │
-│         WebSocket Gateway 转发消息                  │
+│         QQ Bot 开放平台 (bot.q.qq.com)            │
+│         WebSocket Gateway 转发消息                │
 └──────────────────────┬───────────────────────────┘
                        │ OpCode: Identify → Heartbeat
                        ▼
 ┌──────────────────────────────────────────────────┐
-│              qq_client/gateway.py                  │
-│  QQBotGateway (继承 botpy.Client)                  │
+│              qq_client/gateway.py                 │
+│  QQBotGateway (继承 botpy.Client)                 │
 │  - WebSocket 连接 & 鉴权 (AppID/AppSecret)         │
 │  - Intents 事件订阅 (direct_message / guild / ...) │
 │  - on_c2c_message_create()  处理私聊               │
@@ -39,17 +39,17 @@
             │                  │
             ▼                  ▼
 ┌──────────────────┐  ┌──────────────────────────────┐
-│ agent/session.py  │  │      skills/ (7 tools)        │
+│ agent/session.py │  │      skills/ (7 tools)       │
 │ - 按 OpenID 隔离  │  │  ┌─────────────────────────┐ │
 │ - TTL 1h 自动清理 │  │  │ search_info  搜索       │ │
 │ - 保留最近 20 轮  │  │  │ check_weather 天气      │ │
-│                    │  │  │ execute_code 代码执行   │ │
-└──────────────────┘  │  │ summarize_pdf PDF 摘要  │ │
-                      │  │ download_repo 仓库下载  │ │
-                      │  │ plan_route   路线规划   │ │
-                      │  │ debate       辩论模式   │ │
+│                  │  │  │ execute_code 代码执行    │ │
+└──────────────────┘  │  │ summarize_pdf PDF 摘要   │ │
+                      │  │ download_repo 仓库下载   │ │
+                      │  │ plan_route   路线规划    │ │
+                      │  │ debate       辩论模式    │ │
                       │  └─────────────────────────┘ │
-                      │  registry.py: ToolRegistry    │
+                      │  registry.py: ToolRegistry   │
                       └──────────────────────────────┘
 ```
 
@@ -62,7 +62,7 @@
 | 搜索 | DuckDuckGo Search (ddgs) |
 | 天气 | 和风天气 API (需 API Key + API Host) |
 | 路线规划 | 高德地图 API (需 API Key) |
-| PDF 处理 | pypdf (PDF 读取) + fpdf2 / reportlab (PDF 生成) |
+| PDF 处理 | pypdf (PDF 读取) |
 | 语言 | Python 3.12 (conda env: `qq_bot`) |
 
 ## 项目结构
@@ -105,7 +105,7 @@ qq_bot/
 |---|------|----------|------|
 | 1 | 搜索信息 | "帮我搜索量子计算最新进展" | ddgs (DuckDuckGo) |
 | 2 | 查天气 | "深圳今天天气怎么样" | 和风天气 API Key + Host |
-| 3 | 执行代码 | "帮我写个快速排序并运行" | Python subprocess + fpdf2, reportlab, pypdf |
+| 3 | 执行代码 | "帮我写个快速排序并运行" | Python subprocess + pypdf |
 | 4 | PDF 摘要 | 在 QQ 发送 PDF 文件 | pypdf |
 | 5 | 下载仓库 | "下载 https://github.com/tiangolo/fastapi" | git |
 | 6 | 路线规划 | "从SUSTech怎么去故宫" | 高德 API Key |
@@ -118,8 +118,7 @@ qq_bot/
 ```bash
 # 使用 conda 环境 (Python 3.12)
 conda create -n qq_bot python=3.12 -y
-/home/jackpot/miniconda3/envs/qq_bot/bin/pip install \
-    qq-botpy openai httpx python-dotenv pypdf ddgs fpdf2 reportlab pyyaml \
+pip install qq-botpy openai httpx python-dotenv pypdf ddgs pyyaml \
     -i https://pypi.tuna.tsinghua.edu.cn/simple
 ```
 

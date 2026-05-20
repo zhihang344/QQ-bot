@@ -22,6 +22,7 @@ class LLMConfig:
 
 class WeatherConfig:
     API_KEY = os.getenv("WEATHER_API_KEY", "")
+    API_HOST = os.getenv("WEATHER_API_HOST", "devapi.qweather.com")
 
 
 class AmapConfig:

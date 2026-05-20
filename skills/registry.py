@@ -1,4 +1,5 @@
 """工具注册中心 — 管理所有可用工具，生成 OpenAI Function Calling 定义"""
+import inspect
 import json
 import logging
 from typing import Any, Callable
@@ -22,14 +23,17 @@ class Tool:
                 "parameters": {
                     "type": "object",
                     "properties": self.parameters,
-                    "required": list(self.parameters.keys()),
+                    "required": [],
                 },
             },
         }
 
     async def execute(self, **kwargs) -> str:
         try:
-            result = self.func(**kwargs)
+            # 过滤多余参数，只传函数实际接受的
+            valid_params = set(inspect.signature(self.func).parameters.keys())
+            filtered = {k: v for k, v in kwargs.items() if k in valid_params}
+            result = self.func(**filtered)
             if hasattr(result, "__await__"):
                 result = await result
             if isinstance(result, str):

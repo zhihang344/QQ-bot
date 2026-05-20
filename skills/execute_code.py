@@ -10,7 +10,8 @@ def execute_code(code: str, language: str = "python") -> str:
         return f"暂不支持 {language} 语言，仅支持 Python。请发送 Python 代码。"
 
     # 危险代码黑名单
-    dangerous = ["os.system", "subprocess", "__import__", "eval(", "exec(", "shutil.rmtree"]
+    dangerous = ["os.system", "__import__", "eval(", "exec(", "shutil.rmtree",
+                 "subprocess.run", "subprocess.Popen", "subprocess.call"]
     for keyword in dangerous:
         if keyword in code:
             return f"代码包含禁止的关键词: {keyword}，出于安全原因已被拒绝执行。"
@@ -22,8 +23,9 @@ def execute_code(code: str, language: str = "python") -> str:
             f.write(code)
             tmp_path = f.name
 
+        import sys
         result = subprocess.run(
-            ["python3", tmp_path],
+            [sys.executable, tmp_path],
             capture_output=True,
             text=True,
             timeout=30,

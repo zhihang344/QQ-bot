@@ -42,6 +42,15 @@ class QQBotGateway(QQClient):
         user_id = message.author.user_openid
         content = message.content.strip()
 
+        # 检测附件（如图片、PDF等）
+        attachments = getattr(message, "attachments", None) or []
+        for att in attachments:
+            url = getattr(att, "url", "")
+            filename = getattr(att, "filename", "未知文件")
+            # 在消息末尾追加附件信息，让 Agent 知道文件存在
+            if url:
+                content += f"\n[用户发送了文件: {filename}，下载链接: {url}]"
+
         log.info(f"[C2C] {user_id}: {content}")
 
         reply = await self.agent.chat(str(user_id), content)

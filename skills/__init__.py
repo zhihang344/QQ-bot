@@ -22,8 +22,11 @@ def build_registry() -> ToolRegistry:
 
     reg.register(Tool(
         name="check_weather",
-        description="查询指定城市的实时天气，包括温度、湿度、天气状况。当用户问'天气'、'温度'、'会不会下雨'等问题时使用。",
-        parameters={"city": {"type": "string", "description": "城市名称，如：深圳、北京、上海"}},
+        description="查询天气。支持实时天气和未来天气预报。当用户问'天气'、'温度'、'会不会下雨'、'明天天气'等问题时使用。",
+        parameters={
+            "city": {"type": "string", "description": "城市名称，如：深圳、北京、上海"},
+            "date_str": {"type": "string", "description": "日期，如：明天、后天、2025-05-21。不填则为当前天气"},
+        },
         func=check_weather,
     ))
 

@@ -42,10 +42,10 @@ def build_registry() -> ToolRegistry:
 
     reg.register(Tool(
         name="summarize_pdf",
-        description="解析用户发送的 PDF 文件并提取文本内容。当用户发送 PDF 并说'帮我总结'、'这个PDF说了什么'时使用。",
+        description="读取并总结 PDF 文档内容。当用户消息中出现'已下载到: /tmp/xxx.pdf'的本地文件路径时，必须调用此工具并传入 file_path。不要自己写 Python 代码去读 PDF。",
         parameters={
-            "file_url": {"type": "string", "description": "PDF 文件的下载链接（QQ Bot 收到文件时会获得下载URL）"},
-            "file_path": {"type": "string", "description": "本地 PDF 文件路径（二选一）"},
+            "file_url": {"type": "string", "description": "PDF 下载链接（可选）"},
+            "file_path": {"type": "string", "description": "本地 PDF 路径，如 /tmp/qqbot_xxx.pdf（当消息中有'已下载到:'时使用此参数）"},
         },
         func=summarize_pdf,
     ))

@@ -23,6 +23,7 @@
 │  - Intents 事件订阅 (direct_message / guild / ...) │
 │  - on_c2c_message_create()  处理私聊               │
 │  - on_group_at_message_create() 处理群 @           │
+│  - 附件自动下载 (PDF 等) → 本地临时文件              │
 │  - 长文本自动分段发送                               │
 └──────────────────────┬───────────────────────────┘
                        │ 调用 Agent
@@ -58,9 +59,10 @@
 |------|------|
 | QQ 接入 | `qq-botpy` 腾讯官方 Python SDK, WebSocket mode |
 | LLM | DeepSeek v4-pro (OpenAI 兼容 API) |
-| 搜索 | DuckDuckGo Search API |
-| 天气 | 和风天气 API (可选) |
-| 路线规划 | 高德地图 API (可选) |
+| 搜索 | DuckDuckGo Search (ddgs) |
+| 天气 | 和风天气 API (需 API Key + API Host) |
+| 路线规划 | 高德地图 API (需 API Key) |
+| PDF 处理 | pypdf (PDF 读取) + fpdf2 / reportlab (PDF 生成) |
 | 语言 | Python 3.12 (conda env: `qq_bot`) |
 
 ## 项目结构
@@ -101,10 +103,10 @@ qq_bot/
 
 | # | 工具 | 触发示例 | 依赖 |
 |---|------|----------|------|
-| 1 | 搜索信息 | "帮我搜索量子计算最新进展" | DuckDuckGo (内置) |
-| 2 | 查天气 | "深圳今天天气怎么样" | 和风天气 API Key |
-| 3 | 执行代码 | "帮我写个快速排序并运行" | Python subprocess |
-| 4 | PDF 摘要 | 在 QQ 发送 PDF 文件 | PyPDF2 |
+| 1 | 搜索信息 | "帮我搜索量子计算最新进展" | ddgs (DuckDuckGo) |
+| 2 | 查天气 | "深圳今天天气怎么样" | 和风天气 API Key + Host |
+| 3 | 执行代码 | "帮我写个快速排序并运行" | Python subprocess + fpdf2, reportlab, pypdf |
+| 4 | PDF 摘要 | 在 QQ 发送 PDF 文件 | pypdf |
 | 5 | 下载仓库 | "下载 https://github.com/tiangolo/fastapi" | git |
 | 6 | 路线规划 | "从SUSTech怎么去故宫" | 高德 API Key |
 | 7 | 辩论 | "跟我辩论 AI 会取代人类吗" | 无 (Prompt 模板) |
@@ -117,18 +119,20 @@ qq_bot/
 # 使用 conda 环境 (Python 3.12)
 conda create -n qq_bot python=3.12 -y
 /home/jackpot/miniconda3/envs/qq_bot/bin/pip install \
-    qq-botpy openai httpx python-dotenv pypdf2 duckduckgo-search pyyaml \
+    qq-botpy openai httpx python-dotenv pypdf ddgs fpdf2 reportlab pyyaml \
     -i https://pypi.tuna.tsinghua.edu.cn/simple
 ```
 
 ### 2. 配置
 
 ```bash
-cp .env.example .env
 # 编辑 .env 填入:
-#   QQ_BOT_APP_ID      - 从 bot.q.qq.com 获取
-#   QQ_BOT_APP_SECRET  - 从 bot.q.qq.com 获取
-#   LLM_API_KEY        - DeepSeek API Key
+#   QQ_BOT_APP_ID       - 从 bot.q.qq.com 获取
+#   QQ_BOT_APP_SECRET   - 从 bot.q.qq.com 获取
+#   LLM_API_KEY         - DeepSeek API Key
+#   WEATHER_API_KEY     - 和风天气 API Key (可选)
+#   WEATHER_API_HOST    - 和风天气 API Host (可选)
+#   AMAP_API_KEY        - 高德地图 API Key (可选)
 ```
 
 ### 3. 启动
